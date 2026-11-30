@@ -39,3 +39,11 @@ FORGOT PASSWORD / CHANGE EMAIL (no extra setup needed)
 - To customise the wording of those emails: Authentication > Templates (optional).
 - Google-only accounts manage their password and email through Google, so those forms are hidden for them.
 - Support link (bottom-right of every page) emails shadxw752@gmail.com.
+
+PROP ACCOUNT SIZES (Journal > Account)
+- The Journal has an Account card: choose Personal or Prop firm account, set your starting amount, and the journal
+  shows your balance and your net profit/loss as a percentage.
+- Prop firm list and two-step sizes were gathered from public sources and firm pages. Firms change programs and prices,
+  so always check your firm's site. If your size isn't listed, choose "Custom amount".
+- Already trading before using the tool? Type your CURRENT balance as the starting amount. Trades you log are added on top.
+- Account settings sync with your account like the journal does.

@@ -245,6 +245,19 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 .cbo[aria-selected="true"]{font-weight:700}
 .cbo small{color:var(--mute);margin-left:8px;font-weight:400;font-size:.78rem}
 .cbn{padding:10px;color:var(--mute);font-size:.88rem}
+.acp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.ach{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ach h2{margin:0;font-size:1.05rem}.ach p{margin:2px 0 0;color:var(--mute);font-size:.85rem;max-width:56ch}
+.abtn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.ast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.ast>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ast span{display:block;color:var(--mute);font-size:.75rem}.ast b{font-size:1.05rem}
+.av.up{color:var(--gain)}.av.dn{color:var(--risk)}
+.afm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.afm .full{grid-column:1/-1}.afm .hint{margin:6px 0 0}
+.afm .acts{margin-top:2px}
+.afm .acts button.pri{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600}
+@media(max-width:560px){.ast,.afm{grid-template-columns:1fr}}
 </style>
 <script>try{var __t=localStorage.getItem("fxtheme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 </head>
@@ -319,6 +332,20 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 <section id="v-journal" hidden>
 <h1>Journal</h1>
 <p class="sub">Every trade you confirm in the calculator is recorded here. Mark each one as won or lost when it closes.</p>
+<section class="acp" id="acctP" aria-label="Account">
+<div class="ach"><div><h2 id="aTitle">Account</h2><p id="aSub">Set your starting amount so your profit and loss shows as a balance and a percentage.</p></div><button class="abtn" id="aEdit" type="button">Set up account</button></div>
+<div class="ast" id="aStats" hidden><div><span>Starting amount</span><b id="aS">–</b></div><div><span>Current balance</span><b id="aB">–</b></div><div><span>Net profit / loss</span><b id="aN" class="av">–</b></div></div>
+<div class="afm" id="aForm" hidden>
+<div><label for="aType">Account type</label><select id="aType"><option value="personal">Personal account</option><option value="prop">Prop firm account</option></select></div>
+<div id="aFirmW" hidden><label for="aFirm">Prop firm and program</label><select id="aFirm"></select></div>
+<div id="aSizeW" hidden><label for="aSize">Two-step account size</label><select id="aSize"></select><p class="hint">Standard two-step sizes at the time of writing. Programs change, so choose Custom amount if yours isn’t listed.</p></div>
+<div><label for="aStart">Starting amount</label><input id="aStart" type="number" min="0" step="any" inputmode="decimal" placeholder="eg. 10000"></div>
+<div><label for="aCur">Account currency</label><select id="aCur"><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>CHF</option><option>CAD</option><option>AUD</option><option>NZD</option></select></div>
+<p class="hint full">Already trading before you started using this journal? Enter your current account balance as the starting amount. Trades you log here are added on top of it.</p>
+<div class="note err full" id="aErr" hidden></div>
+<div class="acts full"><button class="pri" id="aSave" type="button">Save account</button><button id="aCancel" type="button">Cancel</button><button id="aClear" type="button" hidden>Remove</button></div>
+</div>
+</section>
 <section class="dash" aria-label="Journal overview">
 <div class="dh"><div><h2>Trading overview</h2><p>Your journal performance at a glance</p></div><span class="pill" id="dd"></span></div>
 <div class="tiles">
@@ -463,7 +490,7 @@ function calc(){
  if(lots<=0){$("lots").textContent="0.00";msg.classList.add("err")}
 }
 $("cs").value=info(pairSel.value).c;pairSel.addEventListener("change",function(){$("cs").value=info(pairSel.value).c});
-var last=null,KEY="fxj-v1",J=[],D=[],CFG=window.FX_CFG&&window.FX_CFG.apiKey&&window.FX_CFG.projectId?window.FX_CFG:null,FB=null,user=null,pt=null,unsub=null,authKnown=false,offlineOK=false,fresh=false,PROF={},RT=null,rateMan=false,landed=false;
+var last=null,KEY="fxj-v1",J=[],D=[],CFG=window.FX_CFG&&window.FX_CFG.apiKey&&window.FX_CFG.projectId?window.FX_CFG:null,FB=null,user=null,pt=null,unsub=null,authKnown=false,offlineOK=false,fresh=false,PROF={},RT=null,rateMan=false,ACCT={t:"personal",firm:"",size:"",start:0,cur:"USD",u:0},landed=false;
 function jload(){try{J=JSON.parse(localStorage.getItem(KEY))||[]}catch(x){J=[]}try{D=JSON.parse(localStorage.getItem(KEY+"d"))||[]}catch(x){D=[]}}
 function jsave(){try{localStorage.setItem(KEY,JSON.stringify(J));localStorage.setItem(KEY+"d",JSON.stringify(D))}catch(x){}push()}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -477,23 +504,54 @@ function spark(id,key){var a=J.slice().reverse(),c=0,s=[0];a.forEach(function(t)
 function cm(v){var a=Math.abs(v);return v===0?"0":(v<0?"\u2212":"+")+(a>=1000?(a/1000).toFixed(1)+"k":a>=10?Math.round(a):a.toFixed(1))}
 function closed(){return J.filter(function(t){return t.st==="win"||t.st==="loss"}).map(function(t){return{t:t.ct||t.u||t.id,v:t.st==="win"?t.pl:-t.pl,c:t.cur,p:t.pair}}).sort(function(a,b){return a.t-b.t})}
 function dshort(t){return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+var PROP=[["goat","GoatFunded (2-Step)",[5000,10000,15000,25000,50000,100000,150000,200000]],["fn","FundedNext (Stellar 2-Step)",[6000,15000,25000,50000,100000,200000]],["fnl","FundedNext (Stellar Lite)",[5000,10000,25000,50000,100000,200000]],["ftmo","FTMO (2-Step)",[10000,25000,50000,100000,200000]],["fp","FundingPips (2-Step)",[5000,10000,25000,50000,100000]],["t5","The5ers (High Stakes)",[2500,5000,10000,25000,50000,100000]],["acg","Alpha Capital Group (Alpha Pro and Swing)",[5000,10000,25000,50000,100000,200000]],["bg","Blue Guardian (2-Step)",[5000,10000,25000,50000,100000,200000]],["other","Other prop firm",[5000,10000,25000,50000,100000,200000]]];
+function ablank(){return{t:"personal",firm:"",size:"",start:0,cur:"USD",u:0}}
+function aload(){ACCT=ablank();try{var a=JSON.parse(localStorage.getItem("fxacct"));if(a&&typeof a==="object")for(var k in a)ACCT[k]=a[k]}catch(x){}}
+function asave(){try{localStorage.setItem("fxacct",JSON.stringify(ACCT))}catch(x){}}
+function pfirm(k){return PROP.filter(function(p){return p[0]===k})[0]||PROP[0]}
+function aSizes(){var f=pfirm($("aFirm").value);$("aSize").innerHTML=f[2].map(function(s){return "<option value='"+s+"'>"+fmt(s,0)+"</option>"}).join("")+"<option value='custom'>Custom amount</option>"}
+function aShow(){var p=$("aType").value==="prop";$("aFirmW").hidden=!p;$("aSizeW").hidden=!p}
+function aOpen(){
+ if(!$("aFirm").innerHTML)$("aFirm").innerHTML=PROP.map(function(p){return "<option value='"+p[0]+"'>"+p[1]+"</option>"}).join("");
+ $("aType").value=ACCT.t||"personal";$("aFirm").value=ACCT.firm||PROP[0][0];aSizes();
+ $("aSize").value=ACCT.size||"custom";if(!$("aSize").value)$("aSize").value="custom";
+ $("aStart").value=ACCT.start>0?ACCT.start:"";$("aCur").value=ACCT.cur||"USD";
+ aShow();$("aClear").hidden=!(ACCT.start>0);$("aErr").hidden=true;$("aForm").hidden=false}
+function aClose(){$("aForm").hidden=true;$("aErr").hidden=true}
+function aSave(){
+ var st=parseFloat($("aStart").value);
+ if(!(st>0)){var e=$("aErr");e.textContent="Enter your starting amount (more than 0).";e.hidden=false;return}
+ ACCT={t:$("aType").value,firm:$("aType").value==="prop"?$("aFirm").value:"",size:$("aType").value==="prop"?$("aSize").value:"",start:Math.round(st*100)/100,cur:$("aCur").value,u:Date.now()};
+ asave();push();aClose();renderJ()}
+function aClear(){ACCT=ablank();ACCT.u=Date.now();asave();push();aClose();renderJ()}
+function renderAcct(){
+ var A=ACCT,net=0,has=A.start>0,cur=A.cur||"USD";
+ closed().forEach(function(x){net+=x.v});net=Math.round(net*100)/100;
+ var fm=function(v){return fmt(v,2)+" "+cur},sg=net>0?"+":net<0?"\u2212":"";
+ $("aTitle").textContent=A.t==="prop"?pfirm(A.firm).slice(1,2)[0]:(has?"Personal account":"Account");
+ $("aSub").textContent=has?(A.t==="prop"&&A.size&&A.size!=="custom"?fmt(+A.size,0)+" "+cur+" two-step account":A.t==="prop"?"Prop firm account":"Your own trading capital")+" \u00b7 trades you log are added to your starting amount.":"Set your starting amount so your profit and loss shows as a balance and a percentage.";
+ $("aStats").hidden=!has;$("aEdit").textContent=has?"Edit account":"Set up account";
+ if(has){$("aS").textContent=fm(A.start);$("aB").textContent=fm(A.start+net);$("aN").textContent=sg+fm(Math.abs(net))+" ("+sg+(Math.abs(net)/A.start*100).toFixed(2)+"%)";$("aN").className="av"+(net>0?" up":net<0?" dn":"")}}
+function cb(v){var a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":a>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,"")+"k":a>=1e3?(v/1e3).toFixed(2).replace(/\.?0+$/,"")+"k":String(Math.round(v))}
 function renderEq(){
- var c=closed(),box=$("eq"),nn=$("eqn");
+ var c=closed(),box=$("eq"),nn=$("eqn"),base=ACCT.start>0?ACCT.start:0,bm=base>0;
  if(!c.length){box.innerHTML="<div class='empty'>Mark a trade as won or lost to start your equity curve.</div>";nn.textContent="";nn.className="cn";return}
- var w=Math.max(280,box.clientWidth||600),h=170,L=48,R=14,T=12,B=26,pts=[0],run=0;
+ var w=Math.max(280,box.clientWidth||600),h=170,L=bm?52:48,R=14,T=12,B=26,pts=[base],run=base,lab=bm?cb:cm;
  c.forEach(function(x){run+=x.v;pts.push(Math.round(run*100)/100)});
- var hi=Math.max.apply(null,pts.concat([0])),lo=Math.min.apply(null,pts.concat([0]));if(hi===lo){hi+=1;lo-=1}
+ var hi=Math.max.apply(null,pts.concat([base])),lo=Math.min.apply(null,pts.concat([base]));if(hi===lo){hi+=1;lo-=1}
  var pad=(hi-lo)*0.1,top=hi+pad,bot=lo-pad,n=pts.length-1;
  var X=function(i){return L+i/n*(w-L-R)},Y=function(v){return T+(top-v)/(top-bot)*(h-T-B)};
- var fin=pts[n],up=fin>=0,line=pts.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join("L");
+ var fin=pts[n],up=fin>=base,line=pts.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join("L");
  var s="<svg viewBox='0 0 "+w+" "+h+"' style='display:block;width:100%;height:"+h+"px' role='img' aria-label='Equity curve'>";
- [hi,0,lo].filter(function(v,i,a){return a.indexOf(v)===i}).forEach(function(v){var y=Y(v).toFixed(1);s+="<line class='"+(v===0?"eqz":"eqg")+"' x1='"+L+"' x2='"+(w-R)+"' y1='"+y+"' y2='"+y+"'/><text class='eqt' x='"+(L-6)+"' y='"+(+y+4)+"' text-anchor='end'>"+cm(v)+"</text>"});
- s+="<path class='eqa "+(up?"up":"dn")+"' d='M"+line+"L"+X(n).toFixed(1)+","+Y(0).toFixed(1)+"L"+X(0).toFixed(1)+","+Y(0).toFixed(1)+"Z'/>";
+ [hi,base,lo].filter(function(v,i,a){return a.indexOf(v)===i}).forEach(function(v){var y=Y(v).toFixed(1);s+="<line class='"+(v===base?"eqz":"eqg")+"' x1='"+L+"' x2='"+(w-R)+"' y1='"+y+"' y2='"+y+"'/><text class='eqt' x='"+(L-6)+"' y='"+(+y+4)+"' text-anchor='end'>"+lab(v)+"</text>"});
+ s+="<path class='eqa "+(up?"up":"dn")+"' d='M"+line+"L"+X(n).toFixed(1)+","+Y(base).toFixed(1)+"L"+X(0).toFixed(1)+","+Y(base).toFixed(1)+"Z'/>";
  s+="<path class='eql "+(up?"g-win":"g-loss")+"' d='M"+line+"'/>";
- if(n<=60)c.forEach(function(x,i){s+="<circle class='eqp "+(x.v>=0?"win":"loss")+"' cx='"+X(i+1).toFixed(1)+"' cy='"+Y(pts[i+1]).toFixed(1)+"' r='"+(i===n-1?5:3.5)+"'><title>"+esc("Trade "+(i+1)+" · "+x.p+" · "+cm(x.v)+" · equity "+cm(pts[i+1]))+"</title></circle>"});
+ if(n<=60)c.forEach(function(x,i){s+="<circle class='eqp "+(x.v>=0?"win":"loss")+"' cx='"+X(i+1).toFixed(1)+"' cy='"+Y(pts[i+1]).toFixed(1)+"' r='"+(i===n-1?5:3.5)+"'><title>"+esc("Trade "+(i+1)+" \u00b7 "+x.p+" \u00b7 "+cm(x.v)+" \u00b7 "+(bm?"balance "+fmt(pts[i+1],2):"equity "+cm(pts[i+1])))+"</title></circle>"});
  s+="<text class='eqt' x='"+L+"' y='"+(h-6)+"'>"+dshort(c[0].t)+"</text><text class='eqt' x='"+(w-R)+"' y='"+(h-6)+"' text-anchor='end'>"+dshort(c[n-1].t)+"</text></svg>";
  box.innerHTML=s;
- nn.className="cn "+(up?"up":"dn");nn.textContent="Net P/L "+(fin>0?"+":fin<0?"\u2212":"")+fmt(Math.abs(fin),2)+" "+(c[n-1].c||"")+" · "+c.length+" closed trade"+(c.length===1?"":"s")}
+ var net=Math.round((fin-base)*100)/100,sg=net>0?"+":net<0?"\u2212":"",cur=(bm?ACCT.cur:c[n-1].c)||"",cnt=c.length+" closed trade"+(c.length===1?"":"s");
+ nn.className="cn "+(up?"up":"dn");
+ nn.textContent=bm?"Balance "+fmt(fin,2)+" "+cur+" ("+sg+(Math.abs(net)/base*100).toFixed(2)+"%) \u00b7 "+cnt:"Net P/L "+sg+fmt(Math.abs(net),2)+" "+cur+" \u00b7 "+cnt}
 var cmo=null,rt=null;
 function renderCal(){
  var now=new Date(),by={},pp={},cs=closed(),cur=cs.length?cs[cs.length-1].c||"":"";
@@ -510,10 +568,10 @@ function renderCal(){
  $("calg").innerHTML=h;
  $("calt").textContent=first.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
  tot=Math.round(tot*100)/100;
- $("cals").innerHTML="<span><i class='lg win'></i>Profitable days: "+pos+"</span><span><i class='lg loss'></i>Unprofitable days: "+neg+"</span><span>Month P/L: "+(tot>0?"+":tot<0?"\u2212":"")+fmt(Math.abs(tot),2)+" "+cur+"</span>"}
+ $("cals").innerHTML="<span><i class='lg win'></i>Profitable days: "+pos+"</span><span><i class='lg loss'></i>Unprofitable days: "+neg+"</span><span>Month P/L: "+(tot>0?"+":tot<0?"\u2212":"")+fmt(Math.abs(tot),2)+" "+cur+(ACCT.start>0?" ("+(tot>0?"+":tot<0?"\u2212":"")+(Math.abs(tot)/ACCT.start*100).toFixed(2)+"%)":"")+"</span>"}
 function renderJ(){
  var w=J.filter(function(t){return t.st==="win"}).length,l=J.filter(function(t){return t.st==="loss"}).length;
- $("sT").textContent=J.length;spark("spW","win");spark("spL","loss");renderEq();renderCal();$("sO").textContent=(J.length-w-l)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
+ $("sT").textContent=J.length;spark("spW","win");spark("spL","loss");renderAcct();renderEq();renderCal();$("sO").textContent=(J.length-w-l)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
  $("jc").textContent=J.length?"("+J.length+")":"";
  $("jlist").innerHTML=J.length?J.map(card).join(""):"<div class='empty'>No trades yet. Calculate a trade, then press “I took this trade”.</div>";
 }
@@ -573,7 +631,7 @@ function emsg(x){var c=x&&x.code||"",M={"auth/requires-recent-login":"For securi
 function push(now){
  if(!FB||!user)return Promise.resolve(true);clearTimeout(pt);
  var run=function(){
-  var w=FB.fn.setDoc(ref(),{data:JSON.stringify({j:J,d:D}),updated:Date.now(),p:PROF}),
+  var w=FB.fn.setDoc(ref(),{data:JSON.stringify({j:J,d:D,a:ACCT}),updated:Date.now(),p:PROF}),
    t=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},6000)});
   return Promise.race([w,t]).then(function(){st("Synced "+tm());return true}).catch(function(x){st(fmsg(x,"Couldn\u2019t sync. Your entries are safe on this device and will sync when you\u2019re online."),1);return false})};
  if(now)return run();pt=setTimeout(run,800);return Promise.resolve(true)}
@@ -582,8 +640,8 @@ function listen(){
  unsub=FB.fn.onSnapshot(ref(),function(s){
   if(s.metadata.hasPendingWrites)return;
   var c={j:[],d:[]};try{if(s.exists())c=JSON.parse(s.data().data)}catch(x){}try{if(s.exists()&&s.data().p)PROF=s.data().p}catch(x){}
-  var m=merge(J,D,c.j,c.d);J=m.j;D=m.d;lsave();renderJ();
-  if(sig(m.j)===sig(c.j)&&m.d.length===(c.d||[]).length){if(!s.metadata.fromCache)st("Synced "+tm())}else if(!s.metadata.fromCache)push(true)
+  var m=merge(J,D,c.j,c.d);J=m.j;D=m.d;lsave();var ra=c.a;if(ra&&(ra.u||0)>(ACCT.u||0)){ACCT=ra;asave()}renderJ();
+  if(sig(m.j)===sig(c.j)&&m.d.length===(c.d||[]).length&&(ACCT.u||0)<=((ra&&ra.u)||0)){if(!s.metadata.fromCache)st("Synced "+tm())}else if(!s.metadata.fromCache)push(true)
  },function(x){st(fmsg(x,"Couldn\u2019t reach the server. Showing what is saved on this device."),1)})}
 var amode="up";
 function setMode(m){amode=m;var up=m==="up";$("acT").textContent=up?"Sign Up Account":"Log In";$("acSub").textContent=up?"Enter your details to create your account.":"Welcome back. Enter your details to log in.";$("acNames").hidden=!up;$("acUw").hidden=!up;$("acFp").hidden=up;$("acHint").hidden=!up;$("acGo").textContent=up?"Sign Up":"Log in";$("acSwT").textContent=up?"Already have an account?":"New here?";$("acSw").textContent=up?"Log in":"Create an account";$("acP").autocomplete=up?"new-password":"current-password"}
@@ -607,12 +665,12 @@ function expire(){
   authKnown=true;
   if(!ok){renderA();route();listen();return}
   if(unsub){unsub();unsub=null}
-  FB.fn.signOut(FB.auth).then(function(){user=null;J=[];D=[];try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"d");localStorage.removeItem("fxlast");localStorage.removeItem("fxuid")}catch(x){}renderA();renderJ();route();hn("Your session expired after 24 hours. Please sign in again.");st("Your session expired after 24 hours. Please log in again.",1)})})}
+  FB.fn.signOut(FB.auth).then(function(){user=null;J=[];D=[];ACCT=ablank();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"d");localStorage.removeItem("fxacct");localStorage.removeItem("fxlast");localStorage.removeItem("fxuid")}catch(x){}renderA();renderJ();route();hn("Your session expired after 24 hours. Please sign in again.");st("Your session expired after 24 hours. Please log in again.",1)})})}
 function signOut(){
  push(true).then(function(ok){
   if(!ok){st("Sign-out cancelled: your latest entries haven\u2019t synced yet. Try again when you\u2019re online.",1);return}
   if(unsub){unsub();unsub=null}
-  FB.fn.signOut(FB.auth).then(function(){user=null;J=[];D=[];try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"d")}catch(x){}try{localStorage.removeItem("fxlast");localStorage.removeItem("fxuid")}catch(x){}renderA();renderJ();route();st("Signed out. This device no longer holds your Journal.")})})}
+  FB.fn.signOut(FB.auth).then(function(){user=null;J=[];D=[];ACCT=ablank();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+"d");localStorage.removeItem("fxacct")}catch(x){}try{localStorage.removeItem("fxlast");localStorage.removeItem("fxuid")}catch(x){}renderA();renderJ();route();st("Signed out. This device no longer holds your Journal.")})})}
 function acctInit(){
  if(!CFG)return;
  var miss=["apiKey","authDomain","projectId","appId"].filter(function(k){return !CFG[k]});if(miss.length)st("config.js is missing: "+miss.join(", ")+".",1);
@@ -628,7 +686,7 @@ function acctInit(){
     if(!last&&!fresh){setLast();last=Date.now()}
     if(!fresh&&Date.now()-last>864e5){renderA();expire();return}
     var uid=localStorage.getItem("fxuid");
-    if(uid&&uid!==user.uid){J=[];D=[];lsave();renderJ()}
+    if(uid&&uid!==user.uid){J=[];D=[];ACCT=ablank();asave();lsave();renderJ()}
     try{localStorage.setItem("fxuid",user.uid)}catch(x){}
     hn("");if(fresh){fresh=false;landed=true;location.hash="home"}else if(!landed){landed=true;if(location.hash!=="#home")location.hash="home"}
     st("Syncing\u2026");listen()}
@@ -644,7 +702,7 @@ function mfClose(){$("mForm").hidden=true;$("mErr").hidden=true}
 function mfOpen(){
  if(!$("mForm").hidden){mfClose();return}
  var l=$("mList");if(!l.innerHTML)l.innerHTML=FX.concat(Object.keys(SPEC)).map(function(p){return "<option value='"+p+"'>"}).join("");
- $("mDate").value=lt(new Date());$("mDate").dataset.d=$("mDate").value;$("mCur").value=(J[0]&&J[0].cur)||$("acc").value||"USD";
+ $("mDate").value=lt(new Date());$("mDate").dataset.d=$("mDate").value;$("mCur").value=(ACCT.start>0&&ACCT.cur)||(J[0]&&J[0].cur)||$("acc").value||"USD";
  ["mAsset","mOpen","mStop","mTp","mAmt","mWhy"].forEach(function(i){$(i).value=""});$("mRes").value="open";mfAmt();mfRR();
  $("mForm").hidden=false;$("mErr").hidden=true;$("mAsset").focus()}
 function mfSave(){
@@ -689,8 +747,9 @@ function chEm(){
  reauth(c).then(function(){return FB.fn.verifyBeforeUpdateEmail(user,e)}).then(function(){$("ceC").value="";$("ceE").value="";st("We sent a confirmation link to "+e+". Your email changes after you open it. Then sign in again with the new address.")}).catch(function(x){st(pmsg(x),1)})}
 function theme(t){var dark=t?t==="dark":!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t&&document.documentElement)document.documentElement.setAttribute("data-theme",t);$("theme").setAttribute("aria-checked",dark?"true":"false")}
 function themeInit(){var t=null;try{t=localStorage.getItem("fxtheme")}catch(x){}theme(t)}
+$("aEdit").onclick=function(){if($("aForm").hidden)aOpen();else aClose()};$("aCancel").onclick=aClose;$("aSave").onclick=aSave;$("aClear").onclick=aClear;$("aType").addEventListener("change",aShow);$("aFirm").addEventListener("change",function(){aSizes();var s=parseFloat($("aSize").value);if(s>0)$("aStart").value=s});$("aSize").addEventListener("change",function(){var s=parseFloat($("aSize").value);if(s>0)$("aStart").value=s});
 $("theme").onclick=function(){var t=$("theme").getAttribute("aria-checked")==="true"?"light":"dark";try{localStorage.setItem("fxtheme",t)}catch(x){}theme(t)};
-jload();rload();themeInit();route();acctInit();rfetch();
+jload();aload();rload();themeInit();route();acctInit();rfetch();
 $("plat").addEventListener("change",function(){var g=$("plat").value==="generic";$("minlot").value=g?0:0.01;$("maxlot").value=g?"":100});
 $("rmode").addEventListener("change",function(){var b=parseFloat($("bal").value),v=parseFloat($("risk").value);if(b>0&&isFinite(v)){$("risk").value=$("rmode").value==="amt"?+(b*v/100).toFixed(2):+(v/b*100).toFixed(2)}});
 document.querySelectorAll("input,select").forEach(function(el){el.addEventListener("input",calc);el.addEventListener("change",calc)});
