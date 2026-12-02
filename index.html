@@ -71,7 +71,7 @@ textarea.reason{width:100%;font:inherit;color:var(--ink);background:var(--bg);bo
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .dh h2{margin:0;font-size:1.2rem;font-weight:800}.dh p{margin:2px 0 0;color:var(--mute);font-size:.88rem}
 .pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8rem;color:var(--mute);background:var(--bg)}
-.tiles{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.35fr;gap:12px}
 .tile{background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;min-width:0}
 .tt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .tl{color:var(--mute);font-size:.85rem}
@@ -86,7 +86,7 @@ textarea.reason{width:100%;font:inherit;color:var(--ink);background:var(--bg);bo
 .tile.rate{text-align:center}.tile.rate .ts{margin-top:2px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wv{color:#fff}}
 :root[data-theme="dark"] .wv{color:#fff}
-@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.rate{grid-column:span 2}}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.rate{grid-column:span 2}}
 .vr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px}.vr .tv{margin-top:0}
 .spark{width:48%;max-width:110px;height:36px;flex:none;overflow:visible}.spark path{vector-effect:non-scaling-stroke}
 .spark.win{color:var(--gain)}.spark.loss{color:var(--risk)}
@@ -258,6 +258,9 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 .afm .acts{margin-top:2px}
 .afm .acts button.pri{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600}
 @media(max-width:560px){.ast,.afm{grid-template-columns:1fr}}
+.tile.miss .tl,.tile.miss .tv{color:#d99a1e}
+.ib.miss{background:color-mix(in srgb,#d99a1e 16%,transparent);color:#d99a1e}
+.pl.miss{background:color-mix(in srgb,#d99a1e 16%,transparent);color:#d99a1e;border:1px solid #d99a1e}
 </style>
 <script>try{var __t=localStorage.getItem("fxtheme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 </head>
@@ -331,7 +334,7 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 </section>
 <section id="v-journal" hidden>
 <h1>Journal</h1>
-<p class="sub">Every trade you confirm in the calculator is recorded here. Mark each one as won or lost when it closes.</p>
+<p class="sub">Every trade you confirm in the calculator is recorded here. Mark each one as won or lost when it closes, or as missed if you didn’t take it.</p>
 <section class="acp" id="acctP" aria-label="Account">
 <div class="ach"><div><h2 id="aTitle">Account</h2><p id="aSub">Set your starting amount so your profit and loss shows as a balance and a percentage.</p></div><button class="abtn" id="aEdit" type="button">Set up account</button></div>
 <div class="ast" id="aStats" hidden><div><span>Starting amount</span><b id="aS">–</b></div><div><span>Current balance</span><b id="aB">–</b></div><div><span>Net profit / loss</span><b id="aN" class="av">–</b></div></div>
@@ -352,6 +355,7 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 <div class="tile"><div class="tt"><span class="tl">Total trades</span><span class="ib"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><b class="tv" id="sT">0</b><span class="ts" id="sO">0 open</span></div>
 <div class="tile won"><div class="tt"><span class="tl">Trades won</span><span class="ib win"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="vr"><b class="tv" id="sW">0</b><svg class="spark win" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path id="spWa" fill="currentColor" fill-opacity=".16" stroke="none"/><path id="spW" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ts" id="sWp">No closed trades</span></div>
 <div class="tile lost"><div class="tt"><span class="tl">Trades lost</span><span class="ib loss"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></div><div class="vr"><b class="tv" id="sL">0</b><svg class="spark loss" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path id="spLa" fill="currentColor" fill-opacity=".16" stroke="none"/><path id="spL" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="ts" id="sLp">No closed trades</span></div>
+<div class="tile miss"><div class="tt"><span class="tl">Missed trades</span><span class="ib miss"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l9 7-9 7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><b class="tv" id="sM">0</b><span class="ts" id="sMp">No missed setups</span></div>
 <div class="tile rate"><div class="tt"><span class="tl">Win rate</span><b class="wv" id="sR">–</b></div><svg class="gauge" viewBox="0 0 120 68" role="img" aria-label="Win rate meter"><path class="gt" d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke-width="11" stroke-linecap="round"/><path id="gv" class="g-win" d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span class="ts" id="sC">0 closed trades</span></div>
 </div>
 </section>
@@ -364,7 +368,7 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 <div><label for="mStop">Stop loss price</label><input id="mStop" type="number" step="any" inputmode="decimal"></div>
 <div><label for="mTp">Take profit price (optional)</label><input id="mTp" type="number" step="any" inputmode="decimal"></div>
 <div><label>Risk to reward</label><div class="mrr" id="mRR">–</div></div>
-<div><label for="mRes">Result</label><select id="mRes"><option value="open">Open (not closed yet)</option><option value="win">Won</option><option value="loss">Lost</option></select></div>
+<div><label for="mRes">Result</label><select id="mRes"><option value="open">Open (not closed yet)</option><option value="win">Won</option><option value="loss">Lost</option><option value="missed">Missed (not taken)</option></select></div>
 <div id="mAmtW" hidden><label for="mAmt" id="mAmtL">Profit amount</label><div class="grp"><input id="mAmt" type="number" min="0" step="any" inputmode="decimal"><select id="mCur" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>CHF</option><option>CAD</option><option>AUD</option><option>NZD</option></select></div></div>
 </div>
 <div><label for="mWhy">Reason for taking the trade</label><textarea id="mWhy" class="reason" placeholder="Why did you take this trade?"></textarea></div>
@@ -496,8 +500,8 @@ function jsave(){try{localStorage.setItem(KEY,JSON.stringify(J));localStorage.se
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function card(t){
  var m=function(n){return fmt(n,2)+" "+t.cur},id=" data-id='"+t.id+"'";
- var box=t.st==="win"?"<span class='pl win'>+"+m(t.pl)+"</span>":t.st==="loss"?"<span class='pl loss'>−"+m(t.pl)+"</span>":"<span class='pl open'>Open</span>";
- var acts=t.st==="open"?"<input type='number' min='0' step='any' data-amt='"+t.id+"' placeholder='Actual amount (optional)'><button data-a='win'"+id+">Won</button><button data-a='loss'"+id+">Lost</button>":"<button data-a='reopen'"+id+">Reopen</button>";
+ var box=t.st==="win"?"<span class='pl win'>+"+m(t.pl)+"</span>":t.st==="loss"?"<span class='pl loss'>−"+m(t.pl)+"</span>":t.st==="missed"?"<span class='pl miss'>Missed</span>":"<span class='pl open'>Open</span>";
+ var acts=t.st==="open"?"<input type='number' min='0' step='any' data-amt='"+t.id+"' placeholder='Actual amount (optional)'><button data-a='win'"+id+">Won</button><button data-a='loss'"+id+">Lost</button><button data-a='miss'"+id+">Missed</button>":"<button data-a='reopen'"+id+">Reopen</button>";
  return "<article class='entry'><div class='eh'><h3>"+esc(t.pair)+" · "+t.dir+"</h3>"+box+"</div><div class='vals'><div><span>Open price</span><b>"+esc(t.o)+"</b></div><div><span>Stop loss</span><b>"+esc(t.s)+"</b></div><div><span>Take profit</span><b>"+(t.t?esc(t.t):"–")+"</b></div><div><span>Risk to reward</span><b>"+(t.rr?"1:"+fmt(t.rr,2):"–")+"</b></div></div><label>Reason for taking the trade</label><textarea class='reason'"+id+" placeholder='Why did you take this trade?'>"+esc(t.why)+"</textarea><div class='acts'>"+acts+"<button class='del' data-a='del'"+id+">Delete</button><span style='color:var(--mute);font-size:.8rem;margin-left:auto'>"+new Date(t.id).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})+"</span></div></article>";
 }
 function spark(id,key){var a=J.slice().reverse(),c=0,s=[0];a.forEach(function(t){if(t.st===key)c++;s.push(c)});if(s.length<2)s.push(0);var mx=Math.max.apply(null,s.concat([1])),n=s.length-1,d="M"+s.map(function(v,i){return (i/n*100).toFixed(1)+","+(32-v/mx*28).toFixed(1)}).join("L");$(id).setAttribute("d",d);$(id+"a").setAttribute("d",d+"L100,36L0,36Z")}
@@ -571,7 +575,7 @@ function renderCal(){
  $("cals").innerHTML="<span><i class='lg win'></i>Profitable days: "+pos+"</span><span><i class='lg loss'></i>Unprofitable days: "+neg+"</span><span>Month P/L: "+(tot>0?"+":tot<0?"\u2212":"")+fmt(Math.abs(tot),2)+" "+cur+(ACCT.start>0?" ("+(tot>0?"+":tot<0?"\u2212":"")+(Math.abs(tot)/ACCT.start*100).toFixed(2)+"%)":"")+"</span>"}
 function renderJ(){
  var w=J.filter(function(t){return t.st==="win"}).length,l=J.filter(function(t){return t.st==="loss"}).length;
- $("sT").textContent=J.length;spark("spW","win");spark("spL","loss");renderAcct();renderEq();renderCal();$("sO").textContent=(J.length-w-l)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
+ var ms=J.filter(function(t){return t.st==="missed"}).length;$("sT").textContent=J.length-ms;$("sM").textContent=ms;$("sMp").textContent=ms?Math.round(ms/J.length*100)+"% of all setups":"No missed setups";spark("spW","win");spark("spL","loss");renderAcct();renderEq();renderCal();$("sO").textContent=(J.length-w-l-ms)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
  $("jc").textContent=J.length?"("+J.length+")":"";
  $("jlist").innerHTML=J.length?J.map(card).join(""):"<div class='empty'>No trades yet. Calculate a trade, then press “I took this trade”.</div>";
 }
@@ -601,6 +605,7 @@ $("jlist").addEventListener("click",function(ev){
  var id=+b.dataset.id,a=b.dataset.a,t=J.filter(function(x){return x.id===id})[0];if(!t)return;
  if(a==="del"){if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(function(){b.dataset.arm="";b.textContent="Delete"},3000);return}D.push(id);J=J.filter(function(x){return x.id!==id})}
  else if(a==="reopen"){t.st="open";t.pl=null;t.ct=0;t.u=Date.now()}
+ else if(a==="miss"){t.st="missed";t.pl=null;t.ct=0;t.u=Date.now()}
  else{var inp=document.querySelector("input[data-amt='"+id+"']"),v=parseFloat(inp&&inp.value);
   if(!(v>0))v=a==="win"?t.pw:t.pr;
   if(!(v>0)){if(inp){inp.focus();inp.placeholder="Enter the amount"}return}
@@ -697,7 +702,7 @@ $("calh").addEventListener("click",function(ev){var b=ev.target.closest&&ev.targ
 window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(!$("v-journal").hidden)renderEq()},150)});
 function lt(d){var p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
 function mfRR(){var o=parseFloat($("mOpen").value),s=parseFloat($("mStop").value),t=parseFloat($("mTp").value),r="\u2013";if(isFinite(o)&&isFinite(s)&&isFinite(t)&&o!==s&&(s<o?t>o:t<o))r="1:"+fmt(Math.abs(t-o)/Math.abs(o-s),2);$("mRR").textContent=r}
-function mfAmt(){var r=$("mRes").value;$("mAmtW").hidden=r==="open";$("mAmtL").textContent=r==="win"?"Profit amount":"Loss amount"}
+function mfAmt(){var r=$("mRes").value;$("mAmtW").hidden=r==="open"||r==="missed";$("mAmtL").textContent=r==="win"?"Profit amount":"Loss amount"}
 function mfClose(){$("mForm").hidden=true;$("mErr").hidden=true}
 function mfOpen(){
  if(!$("mForm").hidden){mfClose();return}
@@ -713,10 +718,10 @@ function mfSave(){
  if(o===s)return err("The stop loss can\u2019t be the same as the open price.");
  var long=s<o,rr=0;
  if(tv!==""){if(!isFinite(t))return err("Take profit must be a number.");if(long?t<=o:t>=o)return err("For a "+(long?"buy":"sell")+", the take profit must be "+(long?"above":"below")+" the open price.");rr=Math.abs(t-o)/Math.abs(o-s)}
- if(res!=="open"&&!(amt>0))return err("Enter the "+(res==="win"?"profit":"loss")+" amount (more than 0).");
+ if((res==="win"||res==="loss")&&!(amt>0))return err("Enter the "+(res==="win"?"profit":"loss")+" amount (more than 0).");
  var ts=$("mDate").value===$("mDate").dataset.d?Date.now():new Date($("mDate").value).getTime();if(!isFinite(ts))ts=Date.now();
- var e={id:ts+Math.random(),u:Date.now(),pair:A,dir:long?"Buy":"Sell",o:$("mOpen").value.trim(),s:$("mStop").value.trim(),t:tv,rr:rr,pw:res==="win"?amt:0,pr:res==="loss"?amt:0,cur:$("mCur").value,why:$("mWhy").value.trim(),st:res,pl:res==="open"?null:Math.round(amt*100)/100};
- if(res!=="open")e.ct=ts;
+ var e={id:ts+Math.random(),u:Date.now(),pair:A,dir:long?"Buy":"Sell",o:$("mOpen").value.trim(),s:$("mStop").value.trim(),t:tv,rr:rr,pw:res==="win"?amt:0,pr:res==="loss"?amt:0,cur:$("mCur").value,why:$("mWhy").value.trim(),st:res,pl:res==="win"||res==="loss"?Math.round(amt*100)/100:null};
+ if(res==="win"||res==="loss")e.ct=ts;
  J.push(e);J.sort(function(a,b){return b.id-a.id});jsave();mfClose();renderJ();
  var m=$("jmsg");m.textContent="Entry added \u2713";setTimeout(function(){m.textContent=""},2500)}
 $("mAdd").onclick=mfOpen;$("mCancel").onclick=mfClose;$("mSave").onclick=mfSave;
