@@ -261,6 +261,7 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 .tile.miss .tl,.tile.miss .tv{color:#d99a1e}
 .ib.miss{background:color-mix(in srgb,#d99a1e 16%,transparent);color:#d99a1e}
 .pl.miss{background:color-mix(in srgb,#d99a1e 16%,transparent);color:#d99a1e;border:1px solid #d99a1e}
+.syn{font-size:.8rem;color:var(--mute)}
 </style>
 <script>try{var __t=localStorage.getItem("fxtheme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 </head>
@@ -359,7 +360,7 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 <div class="tile rate"><div class="tt"><span class="tl">Win rate</span><b class="wv" id="sR">–</b></div><svg class="gauge" viewBox="0 0 120 68" role="img" aria-label="Win rate meter"><path class="gt" d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke-width="11" stroke-linecap="round"/><path id="gv" class="g-win" d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span class="ts" id="sC">0 closed trades</span></div>
 </div>
 </section>
-<div class="jh"><h2>Journal entries</h2><div class="jhr"><span class="cn" id="jmsg" aria-live="polite"></span><button class="addb" id="mAdd" type="button">+ Add entry</button></div></div>
+<div class="jh"><h2>Journal entries</h2><div class="jhr"><span class="syn" id="jsync" aria-live="polite"></span><span class="cn" id="jmsg" aria-live="polite"></span><button class="addb" id="mAdd" type="button">+ Add entry</button></div></div>
 <section class="panel mf" id="mForm" hidden aria-label="Add a journal entry"><h3>Add a journal entry</h3>
 <div class="mg">
 <div><label for="mAsset">Asset name</label><input id="mAsset" list="mList" placeholder="eg. XAU/USD" autocomplete="off"><datalist id="mList"></datalist></div>
@@ -494,7 +495,7 @@ function calc(){
  if(lots<=0){$("lots").textContent="0.00";msg.classList.add("err")}
 }
 $("cs").value=info(pairSel.value).c;pairSel.addEventListener("change",function(){$("cs").value=info(pairSel.value).c});
-var last=null,KEY="fxj-v1",J=[],D=[],CFG=window.FX_CFG&&window.FX_CFG.apiKey&&window.FX_CFG.projectId?window.FX_CFG:null,FB=null,user=null,pt=null,unsub=null,authKnown=false,offlineOK=false,fresh=false,PROF={},RT=null,rateMan=false,ACCT={t:"personal",firm:"",size:"",start:0,cur:"USD",u:0},landed=false;
+var last=null,KEY="fxj-v1",J=[],D=[],CFG=window.FX_CFG&&window.FX_CFG.apiKey&&window.FX_CFG.projectId?window.FX_CFG:null,FB=null,user=null,pt=null,unsub=null,authKnown=false,offlineOK=false,fresh=false,PROF={},RT=null,rateMan=false,ACCT={t:"personal",firm:"",size:"",start:0,cur:"USD",u:0},lastRA=null,landed=false;
 function jload(){try{J=JSON.parse(localStorage.getItem(KEY))||[]}catch(x){J=[]}try{D=JSON.parse(localStorage.getItem(KEY+"d"))||[]}catch(x){D=[]}}
 function jsave(){try{localStorage.setItem(KEY,JSON.stringify(J));localStorage.setItem(KEY+"d",JSON.stringify(D))}catch(x){}push()}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -511,7 +512,8 @@ function dshort(t){return new Date(t).toLocaleDateString("en-GB",{day:"numeric",
 var PROP=[["goat","GoatFunded (2-Step)",[5000,10000,15000,25000,50000,100000,150000,200000]],["fn","FundedNext (Stellar 2-Step)",[6000,15000,25000,50000,100000,200000]],["fnl","FundedNext (Stellar Lite)",[5000,10000,25000,50000,100000,200000]],["ftmo","FTMO (2-Step)",[10000,25000,50000,100000,200000]],["fp","FundingPips (2-Step)",[5000,10000,25000,50000,100000]],["t5","The5ers (High Stakes)",[2500,5000,10000,25000,50000,100000]],["acg","Alpha Capital Group (Alpha Pro and Swing)",[5000,10000,25000,50000,100000,200000]],["bg","Blue Guardian (2-Step)",[5000,10000,25000,50000,100000,200000]],["other","Other prop firm",[5000,10000,25000,50000,100000,200000]]];
 function ablank(){return{t:"personal",firm:"",size:"",start:0,cur:"USD",u:0}}
 function aload(){ACCT=ablank();try{var a=JSON.parse(localStorage.getItem("fxacct"));if(a&&typeof a==="object")for(var k in a)ACCT[k]=a[k]}catch(x){}}
-function asave(){try{localStorage.setItem("fxacct",JSON.stringify(ACCT))}catch(x){}}
+function asave(){try{var j=JSON.stringify(ACCT);localStorage.setItem("fxacct",j);if(user)localStorage.setItem("fxacct:"+user.uid,j)}catch(x){}}
+function aOut(){return (ACCT.u||0)>=((lastRA&&lastRA.u)||0)?ACCT:lastRA}
 function pfirm(k){return PROP.filter(function(p){return p[0]===k})[0]||PROP[0]}
 function aSizes(){var f=pfirm($("aFirm").value);$("aSize").innerHTML=f[2].map(function(s){return "<option value='"+s+"'>"+fmt(s,0)+"</option>"}).join("")+"<option value='custom'>Custom amount</option>"}
 function aShow(){var p=$("aType").value==="prop";$("aFirmW").hidden=!p;$("aSizeW").hidden=!p}
@@ -573,11 +575,14 @@ function renderCal(){
  $("calt").textContent=first.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
  tot=Math.round(tot*100)/100;
  $("cals").innerHTML="<span><i class='lg win'></i>Profitable days: "+pos+"</span><span><i class='lg loss'></i>Unprofitable days: "+neg+"</span><span>Month P/L: "+(tot>0?"+":tot<0?"\u2212":"")+fmt(Math.abs(tot),2)+" "+cur+(ACCT.start>0?" ("+(tot>0?"+":tot<0?"\u2212":"")+(Math.abs(tot)/ACCT.start*100).toFixed(2)+"%)":"")+"</span>"}
+var jdirty=false;
+function editing(){var a=document.activeElement;return !!(a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")&&a.closest&&a.closest("#jlist"))}
+function flushJ(){if(jdirty&&!editing()){jdirty=false;renderJ()}}
 function renderJ(){
  var w=J.filter(function(t){return t.st==="win"}).length,l=J.filter(function(t){return t.st==="loss"}).length;
  var ms=J.filter(function(t){return t.st==="missed"}).length;$("sT").textContent=J.length-ms;$("sM").textContent=ms;$("sMp").textContent=ms?Math.round(ms/J.length*100)+"% of all setups":"No missed setups";spark("spW","win");spark("spL","loss");renderAcct();renderEq();renderCal();$("sO").textContent=(J.length-w-l-ms)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
  $("jc").textContent=J.length?"("+J.length+")":"";
- $("jlist").innerHTML=J.length?J.map(card).join(""):"<div class='empty'>No trades yet. Calculate a trade, then press “I took this trade”.</div>";
+ if(editing())jdirty=true;else $("jlist").innerHTML=J.length?J.map(card).join(""):"<div class='empty'>No trades yet. Calculate a trade, then press “I took this trade”.</div>";
 }
 function route(){
  var h=location.hash.slice(1),authed=!CFG||!!user||offlineOK,booting=!!CFG&&!authKnown;
@@ -619,13 +624,13 @@ window.addEventListener("hashchange",route);
 function merge(a,ad,b,bd){var dl={},m={};(ad||[]).concat(bd||[]).forEach(function(i){dl[i]=1});[a,b].forEach(function(arr){(arr||[]).forEach(function(t){if(dl[t.id])return;var o=m[t.id];if(!o||(t.u||0)>(o.u||0))m[t.id]=t})});var j=Object.keys(m).map(function(k){return m[k]}).sort(function(x,y){return y.id-x.id});return{j:j,d:Object.keys(dl).map(Number)}}
 function sig(a){return (a||[]).map(function(t){return t.id+":"+(t.u||0)}).join()}
 function tm(){return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
-function st(t,bad){var m=/^Synced (\d\d:\d\d)$/.exec(t),e=$("acs");if(m){$("acSt").textContent="Synced: "+m[1];e.textContent="";e.className="note";return}e.textContent=t;e.className="note"+(bad?" err":"")}
+function st(t,bad){var m=/^Synced (\d\d:\d\d)$/.exec(t),e=$("acs"),js=$("jsync");if(js){if(m)js.textContent="\u2713 Synced "+m[1];else if(/^Syncing/.test(t))js.textContent="Syncing\u2026";else if(bad&&/sync|server/i.test(t))js.textContent="Not synced yet \u00b7 saved on this device"}if(m){$("acSt").textContent="Synced: "+m[1];e.textContent="";e.className="note";return}e.textContent=t;e.className="note"+(bad?" err":"")}
 function cname(){return user?(user.displayName||(user.email||"").split("@")[0]):(offlineOK?localStorage.getItem("fxname")||"":"")}
 function renderA(){
  $("authBox").className="auth"+(user?" solo":"");
  $("acIn").hidden=!!user;$("acOut").hidden=!user;$("acBack").hidden=!!(user||offlineOK);
  $("s1").className="stp"+(user?" done":" on");$("s2").className="stp"+(user?" on":"");
- var n=cname();$("chip").hidden=!(CFG&&(user||offlineOK));$("chipN").textContent=n;
+ if(!user&&$("jsync"))$("jsync").textContent="";var n=cname();$("chip").hidden=!(CFG&&(user||offlineOK));$("chipN").textContent=n;
  if(user){try{localStorage.setItem("fxname",n)}catch(x){}$("acE").textContent=user.email;$("acH").textContent="Welcome, "+n;
   var pd=user.providerData,pw=!pd||pd.some(function(p){return p.providerId==="password"});$("acMg").hidden=!pw;$("acGn").hidden=pw}}
 function hn(t){$("hNote").textContent=t}
@@ -636,16 +641,16 @@ function emsg(x){var c=x&&x.code||"",M={"auth/requires-recent-login":"For securi
 function push(now){
  if(!FB||!user)return Promise.resolve(true);clearTimeout(pt);
  var run=function(){
-  var w=FB.fn.setDoc(ref(),{data:JSON.stringify({j:J,d:D,a:ACCT}),updated:Date.now(),p:PROF}),
+  var w=FB.fn.setDoc(ref(),{data:JSON.stringify({j:J,d:D,a:aOut()}),updated:Date.now(),p:PROF},{merge:true}),
    t=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},6000)});
   return Promise.race([w,t]).then(function(){st("Synced "+tm());return true}).catch(function(x){st(fmsg(x,"Couldn\u2019t sync. Your entries are safe on this device and will sync when you\u2019re online."),1);return false})};
- if(now)return run();pt=setTimeout(run,800);return Promise.resolve(true)}
+ if(now)return run();if($("jsync"))$("jsync").textContent="Saving\u2026";pt=setTimeout(run,500);return Promise.resolve(true)}
 function listen(){
  if(unsub)unsub();
  unsub=FB.fn.onSnapshot(ref(),function(s){
   if(s.metadata.hasPendingWrites)return;
   var c={j:[],d:[]};try{if(s.exists())c=JSON.parse(s.data().data)}catch(x){}try{if(s.exists()&&s.data().p)PROF=s.data().p}catch(x){}
-  var m=merge(J,D,c.j,c.d);J=m.j;D=m.d;lsave();var ra=c.a;if(ra&&(ra.u||0)>(ACCT.u||0)){ACCT=ra;asave()}renderJ();
+  var before=JSON.stringify(J)+JSON.stringify(ACCT),m=merge(J,D,c.j,c.d);J=m.j;D=m.d;lsave();var ra=c.a;if(ra)lastRA=ra;if(ra&&(ra.u||0)>(ACCT.u||0)){ACCT=ra;asave()}if(JSON.stringify(J)+JSON.stringify(ACCT)!==before)renderJ();
   if(sig(m.j)===sig(c.j)&&m.d.length===(c.d||[]).length&&(ACCT.u||0)<=((ra&&ra.u)||0)){if(!s.metadata.fromCache)st("Synced "+tm())}else if(!s.metadata.fromCache)push(true)
  },function(x){st(fmsg(x,"Couldn\u2019t reach the server. Showing what is saved on this device."),1)})}
 var amode="up";
@@ -691,13 +696,13 @@ function acctInit(){
     if(!last&&!fresh){setLast();last=Date.now()}
     if(!fresh&&Date.now()-last>864e5){renderA();expire();return}
     var uid=localStorage.getItem("fxuid");
-    if(uid&&uid!==user.uid){J=[];D=[];ACCT=ablank();asave();lsave();renderJ()}
+    if(uid&&uid!==user.uid){J=[];D=[];ACCT=ablank();try{localStorage.removeItem("fxacct")}catch(x){}lsave();renderJ()}try{var la=JSON.parse(localStorage.getItem("fxacct:"+user.uid));if(la&&(la.u||0)>(ACCT.u||0))ACCT=la}catch(x){}asave();
     try{localStorage.setItem("fxuid",user.uid)}catch(x){}
     hn("");if(fresh){fresh=false;landed=true;location.hash="home"}else if(!landed){landed=true;if(location.hash!=="#home")location.hash="home"}
     st("Syncing\u2026");listen()}
    authKnown=true;renderA();route()})
  }).catch(function(){authKnown=true;offlineOK=!!localStorage.getItem("fxuid")&&recent();if(offlineOK&&!landed){landed=true;location.hash="home"}renderA();route();hn(offlineOK?"":"You\u2019re offline. Connect to the internet to sign up or sign in.");st(offlineOK?"You\u2019re offline. Showing the Journal saved on this device.":"Accounts need an internet connection to load. Connect and reload to sign in.",1)});
- window.addEventListener("online",function(){push(true)})}
+ window.addEventListener("online",function(){push(true);if(FB&&user)listen()});document.addEventListener("visibilitychange",function(){if(!document.hidden&&FB&&user)listen()})}
 $("calh").addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button[data-cn]");if(!b)return;var k=+b.dataset.cn;if(!k||!cmo)cmo=null;else{cmo.m+=k;if(cmo.m>11){cmo.m=0;cmo.y++}if(cmo.m<0){cmo.m=11;cmo.y--}}renderCal()});
 window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(!$("v-journal").hidden)renderEq()},150)});
 function lt(d){var p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
@@ -752,6 +757,7 @@ function chEm(){
  reauth(c).then(function(){return FB.fn.verifyBeforeUpdateEmail(user,e)}).then(function(){$("ceC").value="";$("ceE").value="";st("We sent a confirmation link to "+e+". Your email changes after you open it. Then sign in again with the new address.")}).catch(function(x){st(pmsg(x),1)})}
 function theme(t){var dark=t?t==="dark":!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(t&&document.documentElement)document.documentElement.setAttribute("data-theme",t);$("theme").setAttribute("aria-checked",dark?"true":"false")}
 function themeInit(){var t=null;try{t=localStorage.getItem("fxtheme")}catch(x){}theme(t)}
+document.addEventListener("click",function(){setTimeout(flushJ,0)});$("jlist").addEventListener("focusout",function(){setTimeout(flushJ,400)});
 $("aEdit").onclick=function(){if($("aForm").hidden)aOpen();else aClose()};$("aCancel").onclick=aClose;$("aSave").onclick=aSave;$("aClear").onclick=aClear;$("aType").addEventListener("change",aShow);$("aFirm").addEventListener("change",function(){aSizes();var s=parseFloat($("aSize").value);if(s>0)$("aStart").value=s});$("aSize").addEventListener("change",function(){var s=parseFloat($("aSize").value);if(s>0)$("aStart").value=s});
 $("theme").onclick=function(){var t=$("theme").getAttribute("aria-checked")==="true"?"light":"dark";try{localStorage.setItem("fxtheme",t)}catch(x){}theme(t)};
 jload();aload();rload();themeInit();route();acctInit();rfetch();
