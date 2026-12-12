@@ -262,6 +262,9 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 .ib.miss{background:color-mix(in srgb,#d99a1e 16%,transparent);color:#d99a1e}
 .pl.miss{background:color-mix(in srgb,#d99a1e 16%,transparent);color:#d99a1e;border:1px solid #d99a1e}
 .syn{font-size:.8rem;color:var(--mute)}
+.pxc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:.82rem;color:var(--mute)}
+.pxc .lnk,.jb{font-size:.8rem;color:var(--accent);text-decoration:underline}
+.jb{display:block;margin-top:4px;text-align:left;padding:0}
 </style>
 <script>try{var __t=localStorage.getItem("fxtheme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 </head>
@@ -280,9 +283,9 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
 <div class="grid">
 <section class="panel" aria-label="Trade inputs">
  <div class="row">
-  <div class="f"><label for="bal">Account balance</label><input id="bal" type="number" min="0" step="any" value="10000" inputmode="decimal"></div>
+  <div class="f"><label for="bal">Account balance</label><input id="bal" type="number" min="0" step="any" value="10000" inputmode="decimal"><button type="button" class="lnk jb" id="balUse" hidden></button></div>
   <div class="f"><label for="acc">Deposit currency</label>
-   <select id="acc"><option>USD</option><option>EUR</option><option selected>GBP</option><option>JPY</option><option>CHF</option><option>CAD</option><option>AUD</option><option>NZD</option></select></div>
+   <select id="acc"><option selected>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>CHF</option><option>CAD</option><option>AUD</option><option>NZD</option></select></div>
  </div>
  <div class="row">
   <div class="f"><label for="risk" id="riskLbl">Risk per trade (%)</label><div class="grp"><input id="risk" type="number" min="0" step="any" value="1" inputmode="decimal"><select id="rmode" aria-label="Risk type"><option value="pct">%</option><option value="amt">Amount</option></select></div></div>
@@ -290,6 +293,7 @@ h1.hb{margin:0 0 22px;font-size:clamp(2.8rem,6.4vw,5.4rem);filter:drop-shadow(0 
    <div class="cbx" id="cbx"><input id="pairQ" type="text" role="combobox" aria-expanded="false" aria-controls="pairL" aria-autocomplete="list" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type or pick, e.g. EURUSD"><button type="button" id="pairB" class="cbb" aria-label="Show all instruments" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cbl" id="pairL" role="listbox" hidden></div></div>
    <select id="pair" hidden aria-hidden="true" tabindex="-1"></select></div>
  </div>
+ <div class="pxc" id="pxc"><span id="pxt">Live price: loading…</span><button type="button" class="lnk" id="pxb">Use live price</button></div>
  <div class="row">
   <div class="f"><label for="entry">Open price</label><input id="entry" type="number" step="any" value="1.0850" inputmode="decimal"></div>
   <div class="f"><label for="stop">Stop loss price</label><input id="stop" type="number" step="any" value="1.0820" inputmode="decimal"></div>
@@ -580,7 +584,7 @@ function editing(){var a=document.activeElement;return !!(a&&(a.tagName==="TEXTA
 function flushJ(){if(jdirty&&!editing()){jdirty=false;renderJ()}}
 function renderJ(){
  var w=J.filter(function(t){return t.st==="win"}).length,l=J.filter(function(t){return t.st==="loss"}).length;
- var ms=J.filter(function(t){return t.st==="missed"}).length;$("sT").textContent=J.length-ms;$("sM").textContent=ms;$("sMp").textContent=ms?Math.round(ms/J.length*100)+"% of all setups":"No missed setups";spark("spW","win");spark("spL","loss");renderAcct();renderEq();renderCal();$("sO").textContent=(J.length-w-l-ms)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
+ var ms=J.filter(function(t){return t.st==="missed"}).length;$("sT").textContent=J.length-ms;$("sM").textContent=ms;$("sMp").textContent=ms?Math.round(ms/J.length*100)+"% of all setups":"No missed setups";spark("spW","win");spark("spL","loss");renderAcct();syncBal();renderEq();renderCal();$("sO").textContent=(J.length-w-l-ms)+" open";$("sWp").textContent=w+l?Math.round(w/(w+l)*100)+"% of closed":"No closed trades";$("sLp").textContent=w+l?Math.round(l/(w+l)*100)+"% of closed":"No closed trades";$("sC").textContent=(w+l)+" closed trade"+(w+l===1?"":"s");$("dd").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("gv").setAttribute("stroke-dashoffset",w+l?100-w/(w+l)*100:100);$("gv").setAttribute("class",w+l&&w/(w+l)<0.5?"g-loss":"g-win");$("sW").textContent=w;$("sL").textContent=l;$("sR").textContent=w+l?Math.round(w/(w+l)*1000)/10+"%":"–";
  $("jc").textContent=J.length?"("+J.length+")":"";
  if(editing())jdirty=true;else $("jlist").innerHTML=J.length?J.map(card).join(""):"<div class='empty'>No trades yet. Calculate a trade, then press “I took this trade”.</div>";
 }
@@ -592,13 +596,13 @@ function route(){
  $("nav").hidden=!authed||booting;$("hAct").hidden=!authed||booting;$("hAnon").hidden=authed||booting;
  ["home","calc","journal","acct"].forEach(function(k){$("v-"+k).hidden=(k==="acct"?"account":k)!==v});
  ["home","calc","journal"].forEach(function(k){$("t-"+k).setAttribute("aria-current",k===v?"page":"false")});
- if(v==="journal")renderJ();if(v==="account")renderA();window.scrollTo(0,0)}
+ if(v==="journal")renderJ();if(v==="account")renderA();if(v==="calc"){syncBal();pxRun(false)}window.scrollTo(0,0)}
 function rload(){try{RT=JSON.parse(localStorage.getItem("fxrates"))}catch(x){RT=null}}
 function cross(q,a){q=AL[q]||q;a=AL[a]||a;return RT&&RT.r&&RT.r[q]&&RT.r[a]?RT.r[a]/RT.r[q]:NaN}
 function rfetch(){
  if(typeof fetch!=="function"||(RT&&Date.now()-RT.t<36e5))return;
  var c=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},8000);
- fetch("https://open.er-api.com/v6/latest/USD",c?{signal:c.signal}:{}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.result==="success"&&j.rates){RT={t:Date.now(),u:(j.time_last_update_unix||0)*1000,r:j.rates};try{localStorage.setItem("fxrates",JSON.stringify(RT))}catch(x){}calc()}}).catch(function(){clearTimeout(tm)})}
+ fetch("https://open.er-api.com/v6/latest/USD",c?{signal:c.signal}:{}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&j.result==="success"&&j.rates){RT={t:Date.now(),u:(j.time_last_update_unix||0)*1000,r:j.rates};try{localStorage.setItem("fxrates",JSON.stringify(RT))}catch(x){}calc();pxRun(false)}}).catch(function(){clearTimeout(tm)})}
 $("took").addEventListener("click",function(){
  if(!last)return;
  J.unshift({id:Date.now()+Math.random(),u:Date.now(),pair:last.pair,dir:last.dir,o:last.o,s:last.s,t:last.t,rr:last.rr,pw:last.pw,pr:last.pr,cur:last.cur,why:$("reason").value.trim(),st:"open",pl:null});
@@ -760,7 +764,47 @@ function themeInit(){var t=null;try{t=localStorage.getItem("fxtheme")}catch(x){}
 document.addEventListener("click",function(){setTimeout(flushJ,0)});$("jlist").addEventListener("focusout",function(){setTimeout(flushJ,400)});
 $("aEdit").onclick=function(){if($("aForm").hidden)aOpen();else aClose()};$("aCancel").onclick=aClose;$("aSave").onclick=aSave;$("aClear").onclick=aClear;$("aType").addEventListener("change",aShow);$("aFirm").addEventListener("change",function(){aSizes();var s=parseFloat($("aSize").value);if(s>0)$("aStart").value=s});$("aSize").addEventListener("change",function(){var s=parseFloat($("aSize").value);if(s>0)$("aStart").value=s});
 $("theme").onclick=function(){var t=$("theme").getAttribute("aria-checked")==="true"?"light":"dark";try{localStorage.setItem("fxtheme",t)}catch(x){}theme(t)};
-jload();aload();rload();themeInit();route();acctInit();rfetch();
+var PXC={},pxMan=false,balMan=false,PXS={"US30":["US30","DJ30","WS30"],"US100":["USTEC","NAS100","US100"],"SPX500":["US500","SPX500"],"UK100":["UK100","FTSE100"],"GER40":["DE30","GER40","DE40"],"JP225":["JP225","JPN225","NIKKEI225"]};
+function pxDec(p){return Math.max(0,Math.round(-Math.log10(info(p).s)))}
+function pxCls(p){return p==="XAU/USD"||p==="XAG/USD"?"metal":/^(BTC|ETH|BCH|LTC|SOL)\//.test(p)?"crypto":SPEC[p]?"index":"fx"}
+function pxTick(sym){
+ if(typeof fetch!=="function")return Promise.resolve(null);
+ var c=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},6000);
+ return fetch("https://biquote.io/api/"+sym,c?{signal:c.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){var m=j&&(j.mid>0?j.mid:(j.bid>0&&j.ask>0?(j.bid+j.ask)/2:(j.bid||j.ask)));if(!(m>0))throw 0;return{price:m,at:j.timestamp?new Date(j.timestamp):new Date(),closed:j.marketState==="closed",src:"live feed"}}).catch(function(){clearTimeout(tm);return null})}
+function pxGet(p,fresh){
+ var c=PXC[p];if(!fresh&&c&&Date.now()-c.k<8000)return Promise.resolve(c);
+ var list=PXS[p]||[p.replace("/","")],q=Promise.resolve(null);
+ list.forEach(function(s){q=q.then(function(r){return r||pxTick(s)})});
+ return q.then(function(r){
+  var b=p.split("/"),fx=pxCls(p)==="fx",d=fx?cross(b[0],b[1]):NaN;
+  if(r&&fx&&d>0&&Math.abs(r.price/d-1)>0.05)r=null;
+  if(!r&&fx&&d>0)r={price:d,at:RT&&RT.u?new Date(RT.u):new Date(),closed:false,src:"daily reference rate"};
+  if(r){r.k=Date.now();PXC[p]=r}return r})}
+function pxFill(p,price){
+ var I=info(p),dp=pxDec(p),k=pxCls(p),d=k==="fx"?30*I.p:price*(k==="crypto"?0.01:0.003),f=function(v){return v.toFixed(dp)};
+ d=Math.max(d,Math.pow(10,-dp)*10);
+ $("entry").value=f(price);$("stop").value=f(price-d);$("tp").value=f(price+2*d);calc()}
+function pxCap(p,r){$("pxt").textContent=r?"Live price "+p+": "+r.price.toFixed(pxDec(p))+" \u00b7 "+r.at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+(r.closed?" \u00b7 market closed, last price":"")+(r.src==="live feed"?"":" \u00b7 "+r.src):"Live price unavailable. Type your prices manually."}
+function pxRun(force){
+ var p=pairSel.value;
+ return pxGet(p,force).then(function(r){
+  if(pairSel.value!==p)return;
+  pxCap(p,r);if(!r)return;
+  var a=document.activeElement,typing=a&&(a.id==="entry"||a.id==="stop"||a.id==="tp");
+  if(force||(!pxMan&&!typing))pxFill(p,r.price)})}
+function jbal(){var net=0;closed().forEach(function(x){net+=x.v});return Math.round((ACCT.start+net)*100)/100}
+function syncBal(force){
+ var has=ACCT.start>0,b=$("balUse");b.hidden=!has;if(!has)return;
+ var cur=ACCT.cur||"USD",v=jbal();b.textContent="Use journal balance ("+fmt(v,2)+" "+cur+")";
+ if(force||!balMan){var ch=$("bal").value!==String(v)||$("acc").value!==cur;$("bal").value=String(v);if($("acc").value!==cur){$("acc").value=cur;rateMan=false}if(ch)calc()}}
+["entry","stop","tp"].forEach(function(i){$(i).addEventListener("input",function(){pxMan=true})});
+$("pxb").onclick=function(){pxMan=false;pxRun(true)};
+pairSel.addEventListener("change",function(){pxMan=false;["entry","stop","tp"].forEach(function(i){$(i).value=""});$("pxt").textContent="Loading live price\u2026";pxRun(true)});
+$("bal").addEventListener("input",function(){balMan=true});
+$("acc").addEventListener("change",function(){balMan=true});
+$("balUse").onclick=function(){balMan=false;syncBal(true)};
+jload();aload();rload();themeInit();syncBal();route();acctInit();rfetch();pxRun(true);
+setInterval(function(){if(!document.hidden&&!$("v-calc").hidden)pxRun(false)},15000);
 $("plat").addEventListener("change",function(){var g=$("plat").value==="generic";$("minlot").value=g?0:0.01;$("maxlot").value=g?"":100});
 $("rmode").addEventListener("change",function(){var b=parseFloat($("bal").value),v=parseFloat($("risk").value);if(b>0&&isFinite(v)){$("risk").value=$("rmode").value==="amt"?+(b*v/100).toFixed(2):+(v/b*100).toFixed(2)}});
 document.querySelectorAll("input,select").forEach(function(el){el.addEventListener("input",calc);el.addEventListener("change",calc)});

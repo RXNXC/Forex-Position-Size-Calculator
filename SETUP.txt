@@ -47,3 +47,11 @@ PROP ACCOUNT SIZES (Journal > Account)
   so always check your firm's site. If your size isn't listed, choose "Custom amount".
 - Already trading before using the tool? Type your CURRENT balance as the starting amount. Trades you log are added on top.
 - Account settings sync with your account like the journal does.
+
+LIVE PRICES AND BALANCE IN THE CALCULATOR
+- When you pick an instrument, the open, stop-loss and take-profit fields are filled from a live price feed
+  (biquote.io: free, no key, indicative quotes, refreshed every 15 seconds). Defaults: stop 30 pips (forex),
+  0.3% (gold, silver, indices) or 1% (crypto), take-profit at twice the stop distance. Your own typing is never overwritten.
+- If the feed is unavailable, forex pairs fall back to the daily reference rate; other instruments stay blank.
+- Your browser contacts biquote.io directly to fetch prices, so that service sees your IP address.
+- The account balance and deposit currency come from the Account card in the Journal (starting amount + your net P/L).
