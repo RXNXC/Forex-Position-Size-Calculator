@@ -642,13 +642,30 @@ function lsave(){try{localStorage.setItem(KEY,JSON.stringify(J));localStorage.se
 function ref(){return FB.fn.doc(FB.db,"journals",user.uid)}
 function fmsg(x,d){var c=x&&x.code||"";return c==="permission-denied"?"Firestore is blocking access. Publish firestore.rules in Firebase (Firestore Database, Rules tab).":c==="not-found"||c==="failed-precondition"?"The Firestore database hasn\u2019t been created yet (Build, Firestore Database, Create database).":d}
 function emsg(x){var c=x&&x.code||"",M={"auth/requires-recent-login":"For security, please sign out, sign in again, then retry.","auth/invalid-api-key":"The apiKey in config.js isn\u2019t valid. Copy it again from Firebase Project settings.","auth/api-key-not-valid":"The apiKey in config.js isn\u2019t valid. Copy it again from Firebase Project settings.","auth/auth-domain-config-required":"config.js is missing authDomain.","auth/configuration-not-found":"Authentication isn\u2019t set up for this Firebase project yet (Build, Authentication, Get started).","auth/email-already-in-use":"That email already has an account. Try Log in.","auth/weak-password":"Choose a password of at least 6 characters.","auth/invalid-email":"That email address doesn\u2019t look right.","auth/network-request-failed":"Couldn\u2019t reach the server. Check your connection.","auth/too-many-requests":"Too many attempts. Wait a minute and try again.","auth/popup-closed-by-user":"Google sign-in was cancelled.","auth/cancelled-popup-request":"Google sign-in was cancelled.","auth/popup-blocked":"Your browser blocked the Google pop-up. Allow pop-ups and try again.","auth/operation-not-allowed":"That sign-in method isn\u2019t switched on yet in Firebase.","auth/unauthorized-domain":"Add this site\u2019s domain under Firebase Authentication, Settings, Authorized domains.","auth/account-exists-with-different-credential":"That email is already registered with a password. Log in with it instead."};return /invalid-credential|wrong-password|user-not-found/.test(c)?"Wrong email or password.":M[c]||(x&&x.message)||"Something went wrong."}
+var pushQ=Promise.resolve(),dirty=false;
+function doTx(){
+ if(!FB||!user)return Promise.resolve(true);
+ var out=null;
+ var tx=FB.fn.runTransaction(FB.db,function(t){
+  return t.get(ref()).then(function(s){
+   var c={j:[],d:[]},rev=0;
+   try{if(s.exists()){c=JSON.parse(s.data().data);rev=s.data().rev||0}}catch(x){}
+   var m=merge(J,D,c.j,c.d),a=(c.a&&(c.a.u||0)>(ACCT.u||0))?c.a:ACCT;
+   out={m:m,a:a};
+   t.set(ref(),{data:JSON.stringify({j:m.j,d:m.d,a:a}),updated:Date.now(),p:PROF,rev:rev+1},{merge:true})})});
+ var to=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},9000)});
+ return Promise.race([tx,to]).then(function(){
+  var before=JSON.stringify(J)+JSON.stringify(ACCT),m2=merge(J,D,out.m.j,out.m.d);
+  J=m2.j;D=m2.d;if((out.a.u||0)>(ACCT.u||0)){ACCT=out.a;asave()}lastRA=out.a;
+  lsave();dirty=false;st("Synced "+tm());
+  if(JSON.stringify(J)+JSON.stringify(ACCT)!==before)renderJ();return true
+ }).catch(function(x){dirty=true;st(fmsg(x,"Couldn\u2019t sync. Your entries are safe on this device and will sync when you\u2019re online."),1);return false})}
 function push(now){
  if(!FB||!user)return Promise.resolve(true);clearTimeout(pt);
- var run=function(){
-  var w=FB.fn.setDoc(ref(),{data:JSON.stringify({j:J,d:D,a:aOut()}),updated:Date.now(),p:PROF},{merge:true}),
-   t=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},6000)});
-  return Promise.race([w,t]).then(function(){st("Synced "+tm());return true}).catch(function(x){st(fmsg(x,"Couldn\u2019t sync. Your entries are safe on this device and will sync when you\u2019re online."),1);return false})};
- if(now)return run();if($("jsync"))$("jsync").textContent="Saving\u2026";pt=setTimeout(run,500);return Promise.resolve(true)}
+ var run=function(){pushQ=pushQ.then(doTx,doTx);return pushQ};
+ if(now)return run();
+ if($("jsync"))$("jsync").textContent="Saving\u2026";pt=setTimeout(run,500);return Promise.resolve(true)}
+setInterval(function(){if(dirty&&FB&&user&&!document.hidden)push(true)},20000);
 function listen(){
  if(unsub)unsub();
  unsub=FB.fn.onSnapshot(ref(),function(s){
