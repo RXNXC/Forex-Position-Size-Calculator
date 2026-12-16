@@ -48,12 +48,13 @@ PROP ACCOUNT SIZES (Journal > Account)
 - Already trading before using the tool? Type your CURRENT balance as the starting amount. Trades you log are added on top.
 - Account settings sync with your account like the journal does.
 
-SYNC SAFETY (how the journal is saved)
-- Each user has ONE Firestore document: journals/<user id>. Its "data" field holds the entries, the deleted-entry list and the
-  account setup. Every device keeps its own copy in the browser and listens to the cloud copy live.
-- Every save now reads the cloud copy first and MERGES (by entry id; newest edit wins; deletions stay deleted) inside a Firestore
-  transaction, then writes the merged result with a revision number. A device with an old copy can no longer overwrite newer entries.
-- OPTIONAL: for extra protection, replace your Firestore rules with the contents of firestore.rules.strict (Firebase console >
-  Firestore Database > Rules > Publish). Then only the newest app version can write, and an old app on an old phone is refused
-  instead of overwriting. If anything stops syncing after you publish it, paste the previous firestore.rules back.
-- To recover entries that are only on one device: update every device, then open the device that still has them first.
+TRADE SCREENSHOTS (Journal)
+- Every journal entry can hold up to 10 screenshots: use "+ Add screenshots" on the entry, or attach them in the Add entry form.
+  Tap a thumbnail to view it full size (arrow keys / buttons to move between them, Delete to remove one).
+- Images are shrunk in your browser before saving (max 1400 px, JPEG, about 350 KB or less each).
+- They are kept on the device (browser storage) and, when you are signed in, in your own Firestore area
+  journals/<your user id>/shots/<id> so they appear on your other devices. No billing or Firebase Storage is needed.
+- ONE-TIME STEP TO SYNC THEM: publish the updated firestore.rules from this zip (Firebase console > Firestore Database > Rules > Publish).
+  Until you do, screenshots still work but stay on the device they were added on, and the Journal shows a note saying so.
+- Free plan: Firestore includes 1 GiB of storage, which is thousands of screenshots at this size. Deleting an entry or a screenshot
+  also deletes its image from the cloud.
